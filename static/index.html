@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DocForge PDF — Your Local PDF Toolkit</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body class="font-sans bg-gray-50 text-gray-900 antialiased">
+    <div id="app">
+        <!-- Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+                <a href="#/" class="flex items-center gap-3 cursor-pointer">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-cube text-white text-xl"></i>
+                    </div>
+                    <span class="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-700 bg-clip-text text-transparent">
+                        DocForge PDF
+                    </span>
+                </a>
+                <nav class="flex items-center gap-4 text-sm text-gray-600">
+                    <a href="https://github.com" target="_blank" class="hover:text-gray-900 transition-colors">
+                        <i class="fab fa-github mr-1"></i> GitHub
+                    </a>
+                </nav>
+            </div>
+        </header>
+
+        <!-- Home Page: Tool Grid -->
+        <div id="home-view" class="max-w-6xl mx-auto px-4 py-12">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold mb-4">DocForge PDF Toolkit</h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    A complete, locally runnable PDF toolkit inspired by iLovePDF.
+                    Merge, split, compress, convert, and protect your documents — all in your browser.
+                </p>
+            </div>
+
+            <div id="tool-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <!-- Tool cards injected by JS -->
+            </div>
+
+            <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <h2 class="text-xl font-semibold mb-3 flex items-center gap-2">
+                    <i class="fas fa-info-circle text-blue-500"></i>
+                    How it works
+                </h2>
+                <ol class="space-y-3 text-gray-700">
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">1</span>
+                        <span><strong>Select a tool</strong> from the grid above and upload your files by dragging & dropping or clicking.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">2</span>
+                        <span><strong>Configure options</strong> in the sidebar panel (compression preset, page ranges, DPI, etc.).</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">3</span>
+                        <span><strong>Process</strong> — your files are processed asynchronously by the local worker, with real-time progress updates.</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="flex-shrink-0 w-7 h-7 bg-blue-100 rounded-full flex items-center justify-center text-blue-600 font-bold text-sm">4</span>
+                        <span><strong>Download</strong> your result instantly. Files are automatically cleaned up after 1 hour.</span>
+                    </li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Tool View -->
+        <div id="tool-view" class="hidden max-w-6xl mx-auto px-4 py-8">
+            <!-- Header -->
+            <div class="flex items-center gap-4 mb-6">
+                <a href="#/" class="text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </a>
+                <h1 id="tool-title" class="text-3xl font-bold"></h1>
+                <p id="tool-description" class="text-gray-500 ml-2"></p>
+            </div>
+
+            <!-- Upload Zone -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Upload + File List -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div id="drop-zone"
+                         class="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer transition-all duration-200 hover:border-blue-400 hover:bg-blue-50">
+                        <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                        <p class="text-lg font-medium text-gray-700 mb-1">
+                            Drop your files here, or click to browse
+                        </p>
+                        <p id="drop-hint" class="text-sm text-gray-500">
+                            Supported formats: PDF, JPG, PNG, DOC, DOCX, XLS, XLSX, PPT, PPTX
+                        </p>
+                        <input type="file" id="file-input" multiple class="hidden">
+                    </div>
+
+                    <!-- File List -->
+                    <div id="file-list-container" class="hidden">
+                        <h3 class="text-lg font-semibold mb-3">Your Files</h3>
+                        <ul id="file-list" class="space-y-2">
+                            <!-- Files injected by JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Column: Options -->
+                <div id="options-panel" class="space-y-4">
+                    <div class="bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <i class="fas fa-cog text-gray-500"></i>
+                            Options
+                        </h3>
+                        <div id="tool-options">
+                            <!-- Tool-specific options injected by JS -->
+                        </div>
+                    </div>
+
+                    <button id="process-btn"
+                            class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+                        <span id="process-btn-text">Process</span>
+                        <i class="fas fa-spinner fa-spin hidden" id="process-spinner"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Progress Section -->
+            <div id="progress-section" class="hidden mt-8 bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <h3 class="text-lg font-semibold mb-4">Processing</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between text-sm">
+                        <span id="progress-status">Queued...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-blue-600 rounded-full transition-all duration-300 w-1/3"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-section" class="hidden mt-8 bg-white rounded-xl shadow-md p-6 border border-gray-200">
+                <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                    <i class="fas fa-check-circle text-green-500"></i>
+                    Results
+                </h3>
+
+                <div id="compression-stats" class="hidden mb-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <h4 class="font-medium mb-2">Compression Statistics</h4>
+                    <div class="grid grid-cols-3 gap-4 text-center">
+                        <div>
+                            <p class="text-2xl font-bold text-gray-700" id="stat-original">0 B</p>
+                            <p class="text-xs text-gray-500">Original Size</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-green-600" id="stat-compressed">0 B</p>
+                            <p class="text-xs text-gray-500">Compressed Size</p>
+                        </div>
+                        <div>
+                            <p class="text-2xl font-bold text-blue-600" id="stat-savings">0%</p>
+                            <p class="text-xs text-gray-500">Space Saved</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="error-message" class="hidden mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+                    <p class="text-red-700 flex items-center gap-2">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <span id="error-text"></span>
+                    </p>
+                </div>
+
+                <a id="download-btn"
+                   href="#"
+                   class="inline-flex items-center gap-3 bg-green-600 hover:bg-green-700 text-white font-semibold py-3 px-6 rounded-xl shadow-md hover:shadow-lg transition-all duration-200">
+                    <i class="fas fa-download text-xl"></i>
+                    <span>Download Result</span>
+                </a>
+
+                <button id="process-another"
+                        class="ml-4 text-gray-600 hover:text-gray-900 font-medium transition-colors">
+                    <i class="fas fa-redo mr-1"></i> Process Another
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
