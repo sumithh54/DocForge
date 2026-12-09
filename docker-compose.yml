@@ -48,6 +48,8 @@ services:
     volumes:
       - docforge-uploads:/tmp/docforge
     command: python -m app.worker
+    # Scale workers for parallel processing:
+    #   docker compose up --scale worker=2
 
 volumes:
   docforge-uploads:

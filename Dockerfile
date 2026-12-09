@@ -12,6 +12,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libreoffice-writer \
     ghostscript \
     poppler-utils \
+    tesseract-ocr \
+    tesseract-ocr-eng \
+    tesseract-ocr-hin \
+    tesseract-ocr-fra \
+    tesseract-ocr-deu \
+    tesseract-ocr-spa \
+    tesseract-ocr-chi-sim \
+    tesseract-ocr-jpn \
+    tesseract-ocr-kor \
     libgl1 \
     libglib2.0-0t64 \
     libsm6 \

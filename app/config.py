@@ -21,6 +21,8 @@ SUPPORTED_TOOLS = [
     "word-to-pdf",
     "pdf-to-word",
     "protect",
+    "rotate",
+    "ocr",
 ]
 
 MAGIC_BYTES = {

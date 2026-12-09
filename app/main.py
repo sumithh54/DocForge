@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import List, Optional
 
 import redis
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import FastAPI, File, Form, HTTPException, Response, UploadFile, status
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from rq import Queue
 
@@ -40,6 +41,20 @@ app = FastAPI(
     title="DocForge PDF API",
     description="A locally runnable iLovePDF-style PDF toolkit",
     version="1.0.0",
+    openapi_tags=[
+        {"name": "tools", "description": "List available PDF tools"},
+        {"name": "tasks", "description": "Create, check, download, and manage PDF processing tasks"},
+        {"name": "system", "description": "Health checks and system status"},
+    ],
+)
+
+# CORS middleware — allows frontend to be served from a different origin during development
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.mount("/static", StaticFiles(directory=Path(__file__).parent.parent / "static"), name="static")
@@ -57,7 +72,36 @@ async def serve_index():
     return FileResponse(Path(__file__).parent.parent / "static" / "index.html")
 
 
-@app.get("/api/tools")
+@app.get("/health", tags=["system"])
+async def health_check():
+    """Check service and Redis connectivity."""
+    from app.config import REDIS_QUEUE_NAME
+
+    redis_ok = False
+    queue_length = 0
+    try:
+        redis_conn.ping()
+        redis_ok = True
+        try:
+            queue_length = q.len
+        except Exception:
+            queue_length = 0
+    except Exception:
+        redis_ok = False
+
+    status_code = 200 if redis_ok else 503
+    return JSONResponse(
+        status_code=status_code,
+        content={
+            "status": "healthy" if redis_ok else "unhealthy",
+            "redis_connected": redis_ok,
+            "queue": REDIS_QUEUE_NAME,
+            "queue_length": queue_length,
+        },
+    )
+
+
+@app.get("/api/tools", tags=["tools"])
 async def list_tools():
     return {
         "tools": [
@@ -72,6 +116,8 @@ async def list_tools():
                     "word-to-pdf": "Word to PDF",
                     "pdf-to-word": "PDF to Word",
                     "protect": "Protect & Unlock PDF",
+                    "rotate": "Rotate PDF",
+                    "ocr": "Make PDF Searchable (OCR)",
                 }[t],
                 "description": {
                     "merge": "Combine multiple PDFs into one",
@@ -82,6 +128,8 @@ async def list_tools():
                     "word-to-pdf": "Convert DOC/DOCX to PDF",
                     "pdf-to-word": "Convert PDF to editable DOCX",
                     "protect": "Add or remove password protection",
+                    "rotate": "Rotate PDF pages by 90, 180, or 270 degrees",
+                    "ocr": "Add searchable text layer to scanned PDFs",
                 }[t],
                 "icon": {
                     "merge": "link",
@@ -92,6 +140,8 @@ async def list_tools():
                     "word-to-pdf": "file-word",
                     "pdf-to-word": "arrow-right-left",
                     "protect": "lock",
+                    "rotate": "rotate-right",
+                    "ocr": "search",
                 }[t],
                 "color": {
                     "merge": "blue",
@@ -102,6 +152,8 @@ async def list_tools():
                     "word-to-pdf": "red",
                     "pdf-to-word": "indigo",
                     "protect": "gray",
+                    "rotate": "teal",
+                    "ocr": "cyan",
                 }[t],
             }
             for t in SUPPORTED_TOOLS
@@ -109,7 +161,7 @@ async def list_tools():
     }
 
 
-@app.post("/api/tasks/{tool_name}", status_code=status.HTTP_202_ACCEPTED)
+@app.post("/api/tasks/{tool_name}", status_code=status.HTTP_202_ACCEPTED, tags=["tasks"])
 async def create_task(
     tool_name: str,
     files: List[UploadFile] = File(..., description="Input files"),
@@ -204,6 +256,8 @@ def _get_expected_file_type(tool_name: str, ext: str) -> Optional[str]:
         "word-to-pdf": None,
         "pdf-to-word": "pdf",
         "protect": "pdf",
+        "rotate": "pdf",
+        "ocr": "pdf",
     }
     if tool_name == "jpg-to-pdf":
         if ext in ("jpg", "png"):
@@ -227,7 +281,49 @@ def _store_initial_task(task_id: str, tool_name: str, options: dict, files: list
     )
 
 
-@app.get("/api/tasks/{task_id}", response_model=TaskStatusResponse)
+@app.get("/api/tasks", tags=["tasks"])
+async def list_tasks(limit: int = 50):
+    """List recent tasks by scanning Redis for task keys."""
+    import re as _re
+
+    pattern = "task:*"
+    task_ids = []
+    for key in redis_conn.scan_iter(match=pattern, count=1000):
+        key_str = key.decode() if isinstance(key, bytes) else key
+        task_id = key_str.replace("task:", "", 1)
+        task_ids.append(task_id)
+        if len(task_ids) >= limit:
+            break
+
+    # Sort by created_at descending (newest first)
+    tasks = []
+    for task_id in task_ids:
+        data = redis_conn.hgetall(f"task:{task_id}")
+        if not data:
+            continue
+
+        def _decode(v):
+            return v.decode() if isinstance(v, bytes) else v
+
+        info = {k.decode() if isinstance(k, bytes) else k: _decode(v) for k, v in data.items()}
+        created_at_str = info.get("created_at", "")
+        try:
+            created_at = datetime.fromisoformat(created_at_str) if created_at_str else None
+        except (ValueError, TypeError):
+            created_at = None
+
+        tasks.append({
+            "task_id": task_id,
+            "tool": info.get("tool", ""),
+            "status": info.get("status", "UNKNOWN"),
+            "created_at": created_at,
+        })
+
+    tasks.sort(key=lambda t: t["created_at"] or datetime.min.replace(tzinfo=timezone.utc), reverse=True)
+    return {"tasks": tasks, "count": len(tasks)}
+
+
+@app.get("/api/tasks/{task_id}", response_model=TaskStatusResponse, tags=["tasks"])
 async def get_task_status(task_id: str):
     data = redis_conn.hgetall(f"task:{task_id}")
     if not data:
@@ -254,7 +350,7 @@ async def get_task_status(task_id: str):
     )
 
 
-@app.get("/api/tasks/{task_id}/download")
+@app.get("/api/tasks/{task_id}/download", tags=["tasks"])
 async def download_result(task_id: str):
     data = redis_conn.hgetall(f"task:{task_id}")
     if not data:
@@ -291,7 +387,7 @@ async def download_result(task_id: str):
     )
 
 
-@app.get("/api/tasks/{task_id}/info", response_model=TaskInfo)
+@app.get("/api/tasks/{task_id}/info", response_model=TaskInfo, tags=["tasks"])
 async def get_task_info(task_id: str):
     data = redis_conn.hgetall(f"task:{task_id}")
     if not data:
@@ -318,3 +414,25 @@ async def get_task_info(task_id: str):
         completed_at=datetime.fromisoformat(completed_at_str) if completed_at_str else None,
         options=json.loads(options_str) if options_str else None,
     )
+
+
+@app.delete("/api/tasks/{task_id}", status_code=status.HTTP_204_NO_CONTENT, tags=["tasks"])
+async def delete_task(task_id: str):
+    """Delete a task and its associated files from disk and Redis."""
+    import shutil
+
+    # Check if task exists in Redis
+    task_key = f"task:{task_id}"
+    if not redis_conn.exists(task_key):
+        raise HTTPException(status_code=404, detail="Task not found")
+
+    # Remove task files from disk
+    task_dir = UPLOAD_DIR / task_id
+    if task_dir.exists():
+        shutil.rmtree(task_dir, ignore_errors=True)
+
+    # Remove from Redis
+    redis_conn.delete(task_key)
+
+    logger.info(f"Task {task_id} deleted")
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

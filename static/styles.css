@@ -5,19 +5,323 @@ body {
     background: linear-gradient(135deg, #f5f7fa 0%, #e4e7eb 100%);
 }
 
+/* ─── Drop Zone ──────────────────────────────────────────────────────────── */
+
 #drop-zone.dragover {
     border-color: #3b82f6;
     background-color: #eff6ff;
     transform: scale(1.02);
 }
 
+/* ─── Tool Cards ─────────────────────────────────────────────────────────── */
+
 .tool-card {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 1.5rem;
+    cursor: pointer;
     transition: all 0.2s ease;
+    border-left: 4px solid transparent;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
 }
 
 .tool-card:hover {
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
 }
+
+.tool-card-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 0.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.75rem;
+}
+
+.tool-card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.375rem;
+    color: #111827;
+    line-height: 1.3;
+}
+
+.tool-card-description {
+    font-size: 0.875rem;
+    color: #6b7280;
+    line-height: 1.4;
+    flex-grow: 1;
+}
+
+.tool-card-when {
+    font-size: 0.75rem;
+    color: #9ca3af;
+    line-height: 1.4;
+    margin-top: 0.5rem;
+}
+
+/* ─── Launch Button ──────────────────────────────────────────────────────── */
+
+.launch-btn {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.launch-btn:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* ─── Sidebar (Desktop) ──────────────────────────────────────────────────── */
+
+#sidebar {
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    transition: width 0.3s ease;
+}
+
+.sidebar-collapsed {
+    width: 64px !important;
+}
+
+/* Collapsed sidebar: hide labels but show as tooltips on hover */
+.sidebar-collapsed .sidebar-nav-item,
+.sidebar-collapsed .sidebar-section-toggle {
+    position: relative;
+}
+
+.sidebar-collapsed .sidebar-label {
+    display: none;
+}
+
+.sidebar-collapsed .sidebar-nav-item:hover .sidebar-label,
+.sidebar-collapsed .sidebar-section-toggle:hover .sidebar-label {
+    display: inline-block;
+    position: absolute;
+    left: 64px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #1f2937;
+    color: #ffffff;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.sidebar-collapsed .sidebar-logo-collapsed {
+    display: block;
+}
+
+.sidebar-collapsed .sidebar-section-content {
+    display: none !important;
+}
+
+.sidebar-collapsed .sidebar-section-toggle .fa-chevron-down {
+    display: none;
+}
+
+/* Sidebar Toggle Button */
+
+#sidebar-toggle {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#sidebar-toggle:hover {
+    background-color: #f9fafb;
+}
+
+.sidebar-nav-item.sidebar-nav-item-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 4px;
+    height: 20px;
+    background-color: #3b82f6;
+    border-radius: 0 4px 4px 0;
+}
+
+/* Sidebar Section Toggle */
+
+.sidebar-section-toggle {
+    position: relative;
+}
+
+.sidebar-section-toggle .fa-chevron-down {
+    transition: transform 0.2s ease;
+}
+
+.sidebar-section-toggle.expanded .fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* Sidebar Section Content */
+
+.sidebar-section-content {
+    overflow: hidden;
+    max-height: 999px;
+    transition: max-height 0.3s ease;
+}
+
+.sidebar-section-content.collapsed {
+    max-height: 0;
+}
+
+.sidebar-tool-link.sidebar-tool-link-active {
+    background-color: #eff6ff;
+    color: #2563eb;
+}
+
+/* ─── Mobile Drawer ──────────────────────────────────────────────────────── */
+
+#mobile-drawer {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease-in-out;
+}
+
+#mobile-drawer.mobile-drawer-open {
+    transform: translateX(0);
+}
+
+/* ─── Feature Guide ──────────────────────────────────────────────────────── */
+
+#feature-guide-section {
+    background: #ffffff;
+    border-radius: 1rem;
+    padding: 2rem;
+    border: 1px solid #e5e7eb;
+}
+
+.category-filter-btn {
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    padding: 0.5rem 1.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.category-filter-btn:hover {
+    background: #e5e7eb;
+    color: #374151;
+}
+
+.category-filter-btn.active {
+    background: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+}
+
+.feature-card {
+    background: #ffffff;
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    border: 1px solid #e5e7eb;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.feature-card:hover {
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+}
+
+.feature-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.feature-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-white;
+    flex-shrink: 0;
+}
+
+.feature-card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.feature-card-description {
+    font-size: 0.875rem;
+    color: #4b5563;
+    line-height: 1.5;
+    margin-bottom: 0.75rem;
+    flex-grow: 1;
+}
+
+.feature-card-best-for {
+    background: #f9fafb;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+    margin-bottom: 0.75rem;
+}
+
+.feature-card-best-for-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #6b7280;
+    margin-bottom: 0.25rem;
+}
+
+.feature-card-best-for-text {
+    font-size: 0.875rem;
+    color: #374151;
+    line-height: 1.4;
+}
+
+.feature-card-output {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.feature-card-output-format {
+    font-weight: 600;
+    color: #374151;
+}
+
+/* ─── File List ──────────────────────────────────────────────────────────── */
 
 #file-list li {
     transition: background-color 0.2s ease;
@@ -27,6 +331,8 @@ body {
     background-color: #f9fafb;
 }
 
+/* ─── Drag Handle ────────────────────────────────────────────────────────── */
+
 .drag-handle {
     cursor: grab;
 }
@@ -35,11 +341,54 @@ body {
     cursor: grabbing;
 }
 
+/* ─── Progress Bar ───────────────────────────────────────────────────────── */
+
 #progress-bar {
     transition: width 0.5s ease;
 }
 
-/* Scrollbar styling */
+/* ─── Step Indicators ────────────────────────────────────────────────────── */
+
+.step-circle {
+    background: #f3f4f6;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+}
+
+.step-circle.active {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+}
+
+.step-circle.complete {
+    background: #10b981;
+    color: #ffffff;
+    border-color: #10b981;
+}
+
+.step-label {
+    color: #6b7280;
+}
+
+.step-label.active {
+    color: #111827;
+    font-weight: 600;
+}
+
+.step-label.complete {
+    color: #059e69;
+    font-weight: 600;
+}
+
+/* ─── Modal ──────────────────────────────────────────────────────────────── */
+
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
+
 ::-webkit-scrollbar {
     width: 8px;
 }
@@ -57,7 +406,37 @@ body {
     background: #a8a8a8;
 }
 
-/* Responsive adjustments */
+/* ─── Responsive Adjustments ─────────────────────────────────────────────── */
+
+@media (max-width: 1024px) {
+    #sidebar {
+        position: fixed;
+        inset: 0;
+        width: 256px;
+        transform: translateX(-100%);
+        transition: transform 0.3s ease-in-out;
+        z-index: 60;
+    }
+
+    #sidebar.sidebar-open {
+        transform: translateX(0);
+    }
+
+    #sidebar-toggle {
+        display: none;
+    }
+
+    .main-content-wrapper {
+        flex: 1;
+    }
+}
+
+@media (min-width: 1024px) {
+    #mobile-menu-btn {
+        display: none;
+    }
+}
+
 @media (max-width: 768px) {
     #tool-grid {
         grid-template-columns: 1fr 1fr;
@@ -67,10 +446,136 @@ body {
         padding-left: 1rem;
         padding-right: 1rem;
     }
+
+    .tool-card {
+        padding: 1.25rem;
+    }
+
+    .step-label {
+        display: none;
+    }
+
+    .step-line {
+        margin: 0 0.5rem;
+    }
 }
 
 @media (max-width: 640px) {
     #tool-grid {
         grid-template-columns: 1fr;
+    }
+
+    .step-circle {
+        width: 32px;
+        height: 32px;
+        font-size: 0.875rem;
+    }
+}
+
+/* ─── Color Variants for Tool Cards ──────────────────────────────────────── */
+
+.tool-card.blue { border-left-color: #3b82f6; }
+.tool-card.green { border-left-color: #22c55e; }
+.tool-card.purple { border-left-color: #a855f7; }
+.tool-card.orange { border-left-color: #f97316; }
+.tool-card.pink { border-left-color: #ec4899; }
+.tool-card.red { border-left-color: #ef4444; }
+.tool-card.indigo { border-left-color: #6366f1; }
+.tool-card.teal { border-left-color: #14b8a3; }
+.tool-card.gray { border-left-color: #9ca3af; }
+.tool-card.cyan { border-left-color: #06b6d4; }
+
+/* ─── Category Badges ──────────────────────────────────────────────────────── */
+
+.tool-card {
+    position: relative;
+}
+
+.category-badge {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background: #f3f4f6;
+    color: #374151;
+    z-index: 1;
+}
+
+.category-badge.organize { background: #dbeafe; color: #1e40af; }
+.category-badge.optimize { background: #ede9fe; color: #5b21b6; }
+.category-badge.convert { background: #fce7f3; color: #be12ce; }
+.category-badge.security { background: #f1f5f9; color: #334155; }
+
+/* ─── Dashboard Search ─────────────────────────────────────────────────────── */
+
+#tool-search-container {
+    margin-bottom: 2rem;
+}
+
+#tool-search {
+    width: 100%;
+    max-width: 32rem;
+}
+
+#no-results {
+    margin-top: 3rem;
+}
+
+/* ─── Recently Used Tools ──────────────────────────────────────────────────── */
+
+#recent-tools-section {
+    margin-bottom: 2rem;
+}
+
+#recent-tools-section h2 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #374151;
+}
+
+#recent-tools-section h2 .fa-clock {
+    color: #9ca3af;
+    font-size: 1rem;
+}
+
+/* ─── Hero Section Enhancements ────────────────────────────────────────────── */
+
+.hero-cta {
+    margin-top: 1.5rem;
+}
+
+.hero-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    justify-content: center;
+    margin-top: 1.5rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+}
+
+.hero-stat {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.hero-stat .fa-check-circle {
+    color: #10b981;
+}
+
+/* ─── Sidebar Width Transition ─────────────────────────────────────────────── */
+
+@media (min-width: 1024px) {
+    #sidebar {
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 }

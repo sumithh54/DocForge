@@ -15,8 +15,15 @@ logging.basicConfig(
 logger = logging.getLogger("worker")
 
 
+_redis_conn = None
+
+
 def _get_redis():
-    return redis.from_url(REDIS_URL)
+    """Return a process-wide Redis connection (created lazily, reused)."""
+    global _redis_conn
+    if _redis_conn is None:
+        _redis_conn = redis.from_url(REDIS_URL)
+    return _redis_conn
 
 
 def _store_task_info(task_id: str, data: dict) -> None:
@@ -28,6 +35,7 @@ def process_task(task_id: str, tool_name: str, options: dict, file_info: list) -
     task_dir = UPLOAD_DIR / task_id
     input_dir = task_dir / "input"
     output_dir = task_dir / "output"
+    output_dir.mkdir(parents=True, exist_ok=True)
 
     logger.info(f"Worker picked up task {task_id} for tool '{tool_name}'")
 
@@ -83,7 +91,7 @@ def process_task(task_id: str, tool_name: str, options: dict, file_info: list) -
 
 
 def _get_output_extension(tool_name: str, options: dict) -> str:
-    if tool_name in ("merge", "split", "compress", "word-to-pdf"):
+    if tool_name in ("merge", "split", "compress", "word-to-pdf", "rotate", "ocr"):
         if tool_name == "split" and options.get("mode") == "individual":
             return "zip"
         return "pdf"

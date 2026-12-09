@@ -14,6 +14,7 @@ A complete, locally runnable iLovePDF-style web application for PDF manipulation
 | **Word to PDF** | Convert DOC/DOCX/XLS/XLSX/PPT/PPTX via headless LibreOffice |
 | **PDF to Word** | Convert PDF to editable DOCX via pdf2docx |
 | **Protect & Unlock PDF** | Add AES-256 password encryption or remove password protection |
+| **Rotate PDF** | Rotate all pages by 90°, 180°, or 270° clockwise |
 
 ## Quick Start
 
@@ -47,7 +48,8 @@ docforge/
 │       ├── compress.py  # Ghostscript compression
 │       ├── images.py    # PDF→JPG (PyMuPDF) and Images→PDF (Pillow)
 │       ├── office.py    # Word→PDF (LibreOffice) and PDF→Word (pdf2docx)
-│       └── security.py  # Protect/Unlock with pikepdf AES-256
+│       ├── security.py  # Protect/Unlock with pikepdf AES-256
+│       └── rotate.py    # Rotate PDF pages by 90/180/270 degrees
 ├── static/
 │   ├── index.html       # iLovePDF-style UI
 │   ├── app.js           # Vanilla JS: routing, drag-drop, polling
@@ -70,11 +72,14 @@ docforge/
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
+| `GET` | `/health` | Health check with Redis connectivity status |
 | `GET` | `/api/tools` | List all available tools |
 | `POST` | `/api/tasks/{tool}` | Upload files + options, queue task (returns `202 Accepted`) |
+| `GET` | `/api/tasks` | List recent tasks |
 | `GET` | `/api/tasks/{task_id}` | Get task status and file sizes |
 | `GET` | `/api/tasks/{task_id}/download` | Download result file |
 | `GET` | `/api/tasks/{task_id}/info` | Full task details including options |
+| `DELETE` | `/api/tasks/{task_id}` | Delete a task and its files |
 
 ### Task Status Values
 
@@ -93,8 +98,8 @@ docforge/
 
 ```bash
 curl -X POST http://localhost:8000/api/tasks/merge \
-  -F "files[]=@doc1.pdf" \
-  -F "files[]=@doc2.pdf" \
+  -F "files=@doc1.pdf" \
+  -F "files=@doc2.pdf" \
   -F "options={}"
 ```
 
@@ -102,7 +107,7 @@ curl -X POST http://localhost:8000/api/tasks/merge \
 
 ```bash
 curl -X POST http://localhost:8000/api/tasks/split \
-  -F "files[]=@document.pdf" \
+  -F "files=@document.pdf" \
   -F 'options={"mode":"ranges","ranges":"1-3,5,8-10"}'
 ```
 
@@ -110,7 +115,7 @@ curl -X POST http://localhost:8000/api/tasks/split \
 
 ```bash
 curl -X POST http://localhost:8000/api/tasks/compress \
-  -F "files[]=@large.pdf" \
+  -F "files=@large.pdf" \
   -F 'options={"preset":"extreme"}'
 ```
 
@@ -118,8 +123,16 @@ curl -X POST http://localhost:8000/api/tasks/compress \
 
 ```bash
 curl -X POST http://localhost:8000/api/tasks/protect \
-  -F "files[]=@document.pdf" \
+  -F "files=@document.pdf" \
   -F 'options={"mode":"protect","password":"secret123"}'
+```
+
+### Rotate PDF 90 degrees
+
+```bash
+curl -X POST http://localhost:8000/api/tasks/rotate \
+  -F "files=@document.pdf" \
+  -F 'options={"angle":90}'
 ```
 
 ### Poll for status
@@ -133,8 +146,49 @@ curl http://localhost:8000/api/tasks/{task_id}
 - Docker & Docker Compose
 - ~2 GB disk space for the image (LibreOffice + Ghostscript are large)
 
+### Scaling Workers
+
+By default, a single RQ worker processes all tasks sequentially. For better throughput when processing multiple files, you can scale the worker:
+
+```bash
+# Run 2 workers for parallel processing
+docker compose up --build --scale worker=2
+```
+
+Each additional worker allows a separate task to be processed concurrently.
+
 ## Notes
 
 - All processing happens locally — no files are sent to external servers.
 - The cleanup sweeper runs as a background asyncio task in the web service.
 - Workers can be scaled horizontally by adding more `worker` replicas.
+
+## Troubleshooting
+
+### Unable to upload files
+
+1. **Ensure Docker services are running**: `docker compose ps` — all three services (`redis`, `web`, `worker`) should be `Up`.
+2. **Check Redis connectivity**: Visit `http://localhost:8000/health` — should return `{"status": "healthy"}`.
+3. **File type mismatch**: The frontend filters files by extension. Make sure you're uploading a file type supported by the selected tool (shown in the drop zone hint).
+4. **CORS errors**: If you're running the frontend separately from the backend, CORS is now enabled by default. If you still see CORS errors, ensure the backend is accessible at the expected URL.
+5. **File too large**: Maximum file size is 50 MB (configurable via `MAX_FILE_SIZE`).
+
+### Running without Docker
+
+If you prefer to run locally without Docker:
+
+```bash
+# Install dependencies
+pip install -r requirements.txt
+
+# Start Redis (required)
+redis-server
+
+# Start the web server
+uvicorn app.main:app --reload --port 8000
+
+# In a separate terminal, start the worker
+python -m app.worker
+```
+
+Then open `http://localhost:8000`.

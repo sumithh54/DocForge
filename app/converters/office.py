@@ -71,7 +71,13 @@ class WordToPdfConverter(BaseConverter):
             raise ConversionError("LibreOffice (soffice) is not installed")
 
         if not expected_pdf.exists():
-            time.sleep(2)
+            # Poll for the output file instead of a blind sleep — LibreOffice
+            # sometimes takes a moment to flush the file to disk after exit.
+            import time as _time
+            for _ in range(25):
+                _time.sleep(0.2)
+                if expected_pdf.exists():
+                    break
             if not expected_pdf.exists():
                 pdf_files = list(output_dir.glob("*.pdf"))
                 if pdf_files:

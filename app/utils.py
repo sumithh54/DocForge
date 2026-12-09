@@ -42,7 +42,9 @@ def validate_magic_bytes(file_path: Path, expected_type: str) -> bool:
 
 
 def get_file_extension(filename: str) -> str:
-    ext = Path(filename).suffix.lower().lstrip(".")
+    ext = Path(filename).suffix.lower()
+    if ext.startswith("."):
+        ext = ext[1:]
     if ext in ("jpg", "jpeg"):
         ext = "jpg"
     return ext

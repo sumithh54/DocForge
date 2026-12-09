@@ -3,6 +3,7 @@ import logging
 import shutil
 import time
 from pathlib import Path
+from typing import Optional
 
 from app.config import (
     CLEANUP_INTERVAL_SECONDS,
@@ -12,7 +13,7 @@ from app.config import (
 
 logger = logging.getLogger("cleanup")
 
-_cleanup_task: asyncio.Task | None = None
+_cleanup_task: Optional[asyncio.Task] = None
 
 
 def run_cleanup() -> int:

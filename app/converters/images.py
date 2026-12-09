@@ -73,7 +73,7 @@ class ImagesToPdfConverter(BaseConverter):
             raise ConversionError("At least 1 image file is required")
 
         orientation = options.get("orientation", "portrait")
-        margin = int(options.get("margin", 0))
+        margin = int(options.get("margin") or 0)
 
         images: List[Image.Image] = []
         for input_path in input_paths:

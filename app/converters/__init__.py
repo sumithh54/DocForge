@@ -5,8 +5,10 @@ from app.converters.compress import CompressConverter
 from app.converters.images import PdfToJpgConverter, ImagesToPdfConverter
 from app.converters.office import WordToPdfConverter, PdfToWordConverter
 from app.converters.security import ProtectConverter
+from app.converters.rotate import RotateConverter
+from app.converters.ocr import OCRConverter
 
-CONVERTERS: dict[str, BaseConverter] = {
+CONVERTERS: dict = {
     "merge": MergeConverter(),
     "split": SplitConverter(),
     "compress": CompressConverter(),
@@ -15,6 +17,8 @@ CONVERTERS: dict[str, BaseConverter] = {
     "word-to-pdf": WordToPdfConverter(),
     "pdf-to-word": PdfToWordConverter(),
     "protect": ProtectConverter(),
+    "rotate": RotateConverter(),
+    "ocr": OCRConverter(),
 }
 
 
